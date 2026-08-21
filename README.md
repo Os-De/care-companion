@@ -84,7 +84,8 @@ python -m carecompanion talk
 Use whichever works on your machine; they are the same program.
 
 For a speaking companion you also need a voice server and a language model —
-see [docs/SETUP.md](docs/SETUP.md).
+see [docs/SETUP.md](docs/SETUP.md), or the single-GPU walkthrough in
+[docs/Start_12gb_vram.md](docs/Start_12gb_vram.md) if you have one 12 GB card.
 
 ---
 
@@ -161,6 +162,7 @@ companion always sounds like what it is — a kind, patient helper.
 
 ## Demo
 
+A short video walkthrough is coming with the first release — see
 [docs/DEMO.md](docs/DEMO.md) for the exact tour it follows, which is also the
 quickest way to try every feature yourself. Every release ships with its full
 test run captured in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
