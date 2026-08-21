@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "care-companion"
+version = "1.1.0"
+description = "A calm voice that remembers, for someone whose memory is fading"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["dementia", "alzheimers", "elderly", "care", "reminders",
+            "accessibility", "voice-assistant", "local-first"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Healthcare Industry",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Human Machine Interfaces",
+]
+# The core has NO required dependencies on purpose: it must install and run
+# on any machine, including one with no GPU and no internet.
+dependencies = []
+
+[project.optional-dependencies]
+voice  = ["sounddevice>=0.4.6", "numpy>=1.24", "openai>=1.40"]
+vision = ["opencv-python>=4.8"]
+dev    = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.5"]
+all    = ["sounddevice>=0.4.6", "numpy>=1.24", "openai>=1.40", "opencv-python>=4.8"]
+
+[project.scripts]
+care = "carecompanion.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Os-De/care-companion"
+Issues = "https://github.com/Os-De/care-companion/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 92
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
