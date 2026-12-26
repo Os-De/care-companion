@@ -482,8 +482,14 @@ class Store:
 
 
 def normalise_time(value: str) -> str:
-    """Accept '9', '9:5', '09:05', '9am', '7 pm' -> 'HH:MM'."""
-    raw = (value or "").strip().lower().replace(".", ":")
+    """Accept '9', '9:5', '09:05', '9am', '7 pm', '8.30 p.m.', 'noon' -> 'HH:MM'."""
+    raw = (value or "").strip().lower()
+    if raw in ("noon", "midday", "12 noon"):
+        return "12:00"
+    if raw == "midnight":
+        return "00:00"
+    raw = re.sub(r"([ap])\.?\s?m\.?$", r"\1m", raw)      # "p.m." -> "pm"
+    raw = raw.replace(".", ":")
     pm = raw.endswith("pm")
     am = raw.endswith("am")
     raw = raw.removesuffix("pm").removesuffix("am").strip()

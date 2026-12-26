@@ -48,7 +48,7 @@ testing - including the answers that used to be mishandled:
 ```
 Who is this companion for? (first name): Oscar
 Your name (the family member or carer): Mona
-Where do they live? (e.g. home, Rosewood House): 86 hamilton road
+Where do they live? (e.g. home, Rosewood House): 12 example street
 Which brain should do the talking?  [4 = offline]
   what to remind: morning tablet
   at what time: 8                       ->  added - morning tablet at 08:00,
@@ -60,12 +60,12 @@ Which brain should do the talking?  [4 = offline]
 
 ```
 companion: Hello Oscar. It is the middle of the night, early on Friday the
-           21st of August, about 3:56. You are at 86 hamilton road. Later on,
+           21st of August, about 3:56. You are at 12 example street. Later on,
            there's morning tablet at 8:00.
 
 Oscar: what day is it
 companion: It is the middle of the night, early on Friday the 21st of August,
-           about 3:56. You are at 86 hamilton road.
+           about 3:56. You are at 12 example street.
 
 Oscar: I used to grow roses in the garden
 companion: It's nice to talk with you. Tell me more about that.
@@ -73,14 +73,14 @@ companion: It's nice to talk with you. Tell me more about that.
 Oscar: i dont know where i am
 companion: You are safe, and I am here with you. Take your time. It is the
            middle of the night, early on Friday the 21st of August, about
-           3:56. You are at 86 hamilton road.
+           3:56. You are at 12 example street.
 ```
 
 And the next conversation opened with the memory lane doing its work:
 
 ```
 companion: Hello Oscar. It is the middle of the night, early on Friday the
-           21st of August, about 3:56. You are at 86 hamilton road.
+           21st of August, about 3:56. You are at 12 example street.
            Last time we spoke, you told me you used to grow roses in the
            garden - I have not forgotten. Later on, there's morning tablet
            at 8:00.

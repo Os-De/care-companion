@@ -67,13 +67,13 @@ def test_user_text_is_escaped_not_executed(server):
 def test_removing_a_reminder(server):
     base, store = server
     rid = store.list_reminders()[0].id
-    urllib.request.urlopen(f"{base}/remove?id={rid}", timeout=5)
+    urllib.request.urlopen(base + "/remove", data=f"id={rid}".encode(), timeout=5)
     assert all(r.id != rid for r in store.list_reminders(active_only=False))
 
 
 def test_bad_input_does_not_crash_the_page(server):
     base, _ = server
-    urllib.request.urlopen(base + "/remove?id=not-a-number", timeout=5)
+    urllib.request.urlopen(base + "/remove", data=b"id=not-a-number", timeout=5)
     urllib.request.urlopen(base + "/?date=not-a-date", timeout=5)
     assert "Mary" in get(base + "/")
 
@@ -83,3 +83,34 @@ def test_unknown_path_is_404(server):
     with pytest.raises(urllib.error.HTTPError) as exc:
         urllib.request.urlopen(base + "/nope", timeout=5)
     assert exc.value.code == 404
+
+
+def test_merely_opening_a_link_never_deletes(server):
+    base, store = server
+    rid = store.list_reminders()[0].id
+    with pytest.raises(urllib.error.HTTPError):
+        urllib.request.urlopen(f"{base}/remove?id={rid}", timeout=5)
+    assert any(r.id == rid for r in store.list_reminders())
+
+
+@pytest.mark.parametrize("headers", [{"Origin": "https://evil.example"},
+                                     {"Origin": "null"},
+                                     {"Host": "evil.example"}])
+def test_other_websites_cannot_change_reminders(server, headers):
+    base, store = server
+    rid = store.list_reminders()[0].id
+    req = urllib.request.Request(base + "/remove", data=f"id={rid}".encode(),
+                                 headers=headers)
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(req, timeout=5)
+    assert exc.value.code == 403
+    assert any(r.id == rid for r in store.list_reminders())
+
+
+def test_the_pages_own_form_is_accepted(server):
+    base, store = server
+    rid = store.list_reminders()[0].id
+    req = urllib.request.Request(base + "/remove", data=f"id={rid}".encode(),
+                                 headers={"Origin": base})
+    urllib.request.urlopen(req, timeout=5)
+    assert not store.list_reminders()

@@ -106,3 +106,10 @@ def test_store_survives_reopening(tmp_path):
     b = Store(path)
     assert len(b.list_reminders()) == 1
     b.close()
+
+
+def test_evening_times_never_slip_to_the_morning():
+    for said, meant in (("8.30 p.m.", "20:30"), ("8:30 p.m.", "20:30"), ("8p.m.", "20:00"),
+                        ("8 p.m", "20:00"), ("7 a.m.", "07:00"), ("noon", "12:00"),
+                        ("Midday", "12:00"), ("8.30", "08:30")):
+        assert _normalise_time(said) == meant, said

@@ -15,9 +15,10 @@ from __future__ import annotations
 import random
 import re
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from datetime import time as dtime
 
+from .answers import DECLINED, DONE, read_answer
 from .brains import Brain, BrainError, Message, OfflineBrain, make_brain
 from .config import Settings
 from .persona import (
@@ -31,6 +32,9 @@ from .storage import DueEvent, Store
 
 # Short by design: a long history invites the model to notice repetition.
 HISTORY_TURNS = 8
+
+# Past this, a reminder is logged as missed and no longer waiting on a reply.
+ANSWER_WINDOW = timedelta(minutes=120)
 
 # How a stored first-person moment is said back. Chosen so that any captured
 # fragment stays grammatical after the pronoun flip: "i used to grow roses"
@@ -65,12 +69,6 @@ def _second_person(text: str) -> str:
     return " ".join(out)
 
 
-YES_WORDS = ("yes", "yeah", "yep", "ok", "okay", "i did", "already", "done",
-             "taken", "i took", "i have", "sure", "alright", "of course")
-NO_WORDS = ("no", "not now", "later", "in a minute", "don't want", "dont want",
-            "no thanks", "not yet", "leave me")
-
-
 def _spoken_time(when: datetime) -> str:
     # Plain arithmetic, not strftime: Windows and Linux disagree on the
     # no-leading-zero codes (%#I vs %-I) and the wrong one crashes.
@@ -93,6 +91,7 @@ class Companion:
         self.speak = speak or (lambda text: None)
         self.history: list[Message] = []
         self.pending_event: DueEvent | None = None
+        self._just_asked = False      # is the reminder the last thing we said?
         self.last_exchange = datetime.now()
         self._last_memory_lane: datetime | None = None
         self._prompt_day: date | None = None
@@ -129,6 +128,7 @@ class Companion:
         if answered:
             self._remember(answered, now)
             return answered
+        self._just_asked = False      # the conversation has moved on
 
         intent = detect_intent(text)
         # Orientation never depends on a model being up - it must always be
@@ -192,6 +192,7 @@ class Companion:
         event = due[0]
         self.store.mark_offered(event.event_id, now)
         self.pending_event = event
+        self._just_asked = True
         line = self._phrase_reminder(event, now)
         self.store.log("reminder", f"offered: {event.title}", now=now)
         self._remember(line, now)
@@ -232,8 +233,11 @@ class Companion:
         event = self.pending_event
         if event is None:
             return ""
-        low = text.lower()
-        if any(w in low for w in YES_WORDS):
+        if now - event.due_at > ANSWER_WINDOW:
+            self.pending_event = None
+            return ""
+        answer = read_answer(text, event.title, event.kind, self._just_asked)
+        if answer == DONE:
             self.store.resolve_event(event.event_id, "done", now=now)
             self.pending_event = None
             self.store.log("reminder", f"done: {event.title}", now=now)
@@ -242,7 +246,7 @@ class Companion:
                 "Lovely, thank you.",
                 "Good. Well done.",
             ]))
-        if any(w in low for w in NO_WORDS):
+        if answer == DECLINED:
             self.store.resolve_event(event.event_id, "declined", now=now)
             self.pending_event = None
             self.store.log("reminder", f"declined: {event.title}", now=now)
@@ -279,6 +283,7 @@ class Companion:
         if idle < self.settings.care.check_in_after_minutes:
             return ""
         self.last_exchange = now
+        self._just_asked = False      # "yes" to a cup of tea is not a tablet
         name = self.settings.care.person_name
         line = self.memory_lane(now) or random.choice([
             f"I'm still here, {name}. It's a quiet {_part(now)}.",

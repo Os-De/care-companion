@@ -13,8 +13,8 @@ jobs:
       matrix:
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: install
@@ -30,17 +30,10 @@ jobs:
   dignity:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - name: repetition must never be punished
         run: pytest tests/test_persona.py -q
-
-# ---------------------------------------------------------------------------
-# NOTE: move this file to .github/workflows/tests.yml before pushing to GitHub.
-# It could not be written there automatically because that path is protected.
-#   mkdir -p .github/workflows
-#   mv ci-workflow.yml .github/workflows/tests.yml
-# ---------------------------------------------------------------------------
