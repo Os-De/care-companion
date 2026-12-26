@@ -1,5 +1,7 @@
 # Care Companion
 
+[![tests](https://github.com/Os-De/care-companion/actions/workflows/tests.yml/badge.svg)](https://github.com/Os-De/care-companion/actions/workflows/tests.yml)
+
 A calm voice that remembers, for someone whose memory is fading.
 
 Care Companion sits quietly on a computer at home and helps with the ordinary

@@ -51,7 +51,7 @@ input,select,button {{ font:inherit; padding:9px 11px; border-radius:9px;
 input[name=title] {{ flex:1; min-width:180px; }}
 button {{ background:var(--accent); color:#fff; border:0; cursor:pointer;
   padding:9px 18px; }}
-a.del {{ color:var(--soft); text-decoration:none; font-size:13px; }}
+button.del {{ background:none; color:var(--soft); font-size:13px; padding:0; }}
 .alert {{ color:var(--missed); }}
 .note {{ color:var(--soft); font-size:14px; margin-top:10px; }}
 </style></head><body>
@@ -121,7 +121,9 @@ def _render(store: Store, settings: Settings, day: date) -> str:
             f'<div class="row"><span class="time">{r.at_time}</span>'
             f'<span class="grow">{_esc(r.title)}<span class="tag waiting" '
             f'style="margin-left:8px">{_esc(r.kind)}</span>{note}</span>'
-            f'<a class="del" href="/remove?id={r.id}">remove</a></div>')
+            f'<form method="post" action="/remove">'
+            f'<input type="hidden" name="id" value="{r.id}">'
+            f'<button class="del" type="submit">remove</button></form></div>')
     reminders = "".join(rem_rows) or '<div class="row">no reminders yet</div>'
 
     ppl = "".join(
@@ -158,7 +160,25 @@ def make_handler(store: Store, settings: Settings):
             self.send_header("Location", to)
             self.end_headers()
 
+        def _trusted(self) -> bool:
+            """Other websites open in the same browser must not reach this page.
+
+            On a loopback address only local host names are accepted (stops DNS
+            rebinding), and a form post must come from this page itself."""
+            host = (self.headers.get("Host") or "").lower()
+            if self.server.server_address[0] in ("127.0.0.1", "::1"):
+                name = urllib.parse.urlsplit(f"//{host}").hostname
+                if name not in ("127.0.0.1", "localhost", "::1"):
+                    return False
+            origin = self.headers.get("Origin")
+            if self.command == "POST" and origin is not None:
+                return urllib.parse.urlsplit(origin).netloc.lower() == host
+            return True
+
         def do_GET(self):
+            if not self._trusted():
+                self._send("forbidden", 403, "text/plain")
+                return
             parsed = urllib.parse.urlparse(self.path)
             query = urllib.parse.parse_qs(parsed.query)
             if parsed.path == "/":
@@ -173,18 +193,15 @@ def make_handler(store: Store, settings: Settings):
             elif parsed.path == "/api/today":
                 self._send(json.dumps(store.day_report(date.today()), indent=1),
                            ctype="application/json")
-            elif parsed.path == "/remove":
-                try:
-                    store.delete_reminder(int(query.get("id", ["0"])[0]))
-                except (ValueError, TypeError):
-                    pass
-                self._redirect()
             elif parsed.path == "/health":
                 self._send(json.dumps({"ok": True}), ctype="application/json")
             else:
                 self._send("not found", 404, "text/plain")
 
         def do_POST(self):
+            if not self._trusted():
+                self._send("forbidden", 403, "text/plain")
+                return
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length).decode("utf-8") if length else ""
             form = {k: v[0] for k, v in urllib.parse.parse_qs(raw).items()}
@@ -192,6 +209,11 @@ def make_handler(store: Store, settings: Settings):
                 store.add_reminder(form["title"], form.get("at", "09:00"),
                                    form.get("kind", "other"), "daily",
                                    form.get("note", ""))
+            elif self.path == "/remove":
+                try:
+                    store.delete_reminder(int(form.get("id", "0")))
+                except ValueError:
+                    pass
             elif self.path == "/person" and form.get("name"):
                 store.add_person(form["name"], form.get("relationship", ""),
                                  form.get("note", ""))

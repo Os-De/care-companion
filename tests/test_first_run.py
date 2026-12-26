@@ -84,21 +84,21 @@ def test_store_normalises_kind_on_add(tmp_path):
 # ----------------------------------------------------------------- CARE_PLACE
 def test_place_is_loaded_from_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("CARE_DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("CARE_PLACE", "86 Hamilton Road")
+    monkeypatch.setenv("CARE_PLACE", "12 Example Street")
     settings = Settings.load()
-    assert settings.care.place == "86 Hamilton Road"
+    assert settings.care.place == "12 Example Street"
 
 
 def test_companion_says_the_saved_place(tmp_path, monkeypatch):
     from carecompanion.companion import Companion
 
     monkeypatch.setenv("CARE_DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("CARE_PLACE", "86 Hamilton Road")
+    monkeypatch.setenv("CARE_PLACE", "12 Example Street")
     monkeypatch.setenv("CARE_BRAIN", "offline")
     settings = Settings.load()
     comp = Companion(settings, Store(tmp_path / "care.db"))
     reply = comp.hear("where am i", now=datetime(2026, 8, 21, 15, 0))
-    assert "86 Hamilton Road" in reply
+    assert "12 Example Street" in reply
     comp.store.close()
 
 
@@ -109,7 +109,7 @@ def test_setup_replays_the_first_real_transcript(tmp_path, monkeypatch):
     answers = iter([
         "Oscar",                # who is it for
         "Mona",                 # carer
-        "86 hamilton road",     # place
+        "12 example street",     # place
         "4",                    # brain: offline (nothing else on this machine)
         "lunch",                # first reminder
         "12:30",
@@ -126,7 +126,7 @@ def test_setup_replays_the_first_real_transcript(tmp_path, monkeypatch):
 
     env_text = (tmp_path / ".env").read_text(encoding="utf-8")
     assert "CARE_PERSON_NAME=Oscar" in env_text
-    assert "CARE_PLACE=86 hamilton road" in env_text
+    assert "CARE_PLACE=12 example street" in env_text
     assert "CARE_BRAIN=offline" in env_text
     assert "CARE_BRAIN_URL" not in env_text      # only written for local
 

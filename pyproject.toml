@@ -1,24 +1,26 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "care-companion"
-version = "1.1.0"
+version = "1.1.1"
 description = "A calm voice that remembers, for someone whose memory is fading"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["dementia", "alzheimers", "elderly", "care", "reminders",
             "accessibility", "voice-assistant", "local-first"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Healthcare Industry",
   "Intended Audience :: End Users/Desktop",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Scientific/Engineering :: Human Machine Interfaces",
 ]
 # The core has NO required dependencies on purpose: it must install and run
